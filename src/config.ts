@@ -9,7 +9,8 @@ const appSubtitle = () => _.get(window, 'config.appSubtitle', 'Metadata for mach
 const isIndex = () => _.get(window, 'config.index', false)
 const persistentURL = () => _.get(window, 'config.persistentURL', apiURL)
 // Base URL of the stage-fdp-extractor service
-const extractorURL = _.get(window, 'config.extractorURL', '/excel-extraction')
+// (proxied by the client's nginx, so under the public path)
+const extractorURL = _.get(window, 'config.extractorURL', `${publicPath}/excel-extraction`)
 const dateFormat = 'DD-MM-Y'
 const dateTimeFormat = 'DD-MM-Y, HH:mm:ss'
 const defaultPageSize = 5
