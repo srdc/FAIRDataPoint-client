@@ -502,14 +502,20 @@ export default class EntityView extends EntityBase {
 
   withInlineChildActions(fieldConfig, field) {
     const child = this.config.inlineChildSpec(fieldConfig.path)
-    if (!child || !this.canCreateChild) {
+    if (!child) {
       return field
+    }
+
+    const childUrlPrefix = this.config.getChildUrlPrefix(child)
+    if (!this.canCreateChild) {
+      return field ? { ...field, childUrlPrefix } : field
     }
 
     return {
       ...(field || metadata.field(fieldUtils.getName(fieldConfig), [])),
+      childUrlPrefix,
       inlineChild: {
-        childUrlPrefix: this.config.getChildUrlPrefix(child),
+        childUrlPrefix,
         createLink: this.config.createChildUrl(child, this.entityId),
         importLink: this.config.importChildUrl(child, this.entityId),
         emptyText: `No ${child.listView.title} yet.`,
@@ -523,10 +529,10 @@ export default class EntityView extends EntityBase {
   async resolveInlineChildTitles(): Promise<void> {
     const inlineChildren: { uri: string, urlPrefix: string }[] = (this.metadata || [])
       .flatMap((group) => group.fields || [])
-      .filter((field) => field && field.inlineChild && !_.isEmpty(field.items))
+      .filter((field) => field && field.childUrlPrefix && !_.isEmpty(field.items))
       .flatMap((field) => field.items
         .filter((item) => item.uri)
-        .map((item) => ({ uri: item.uri, urlPrefix: field.inlineChild.childUrlPrefix })))
+        .map((item) => ({ uri: item.uri, urlPrefix: field.childUrlPrefix })))
     const children = _.uniqBy(inlineChildren, 'uri')
     if (children.length === 0) return
 
@@ -551,7 +557,7 @@ export default class EntityView extends EntityBase {
     this.metadata = this.metadata.map((group) => ({
       ...group,
       fields: (group.fields || []).map((field) => {
-        if (!field || !field.inlineChild || _.isEmpty(field.items)) return field
+        if (!field || !field.childUrlPrefix || _.isEmpty(field.items)) return field
         return {
           ...field,
           items: field.items.map((item) => (
