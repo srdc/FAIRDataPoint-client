@@ -11,7 +11,9 @@ const misses = new Set<string>()
 const pending = new Map<string, Promise<string>>()
 
 function isResolvable(url: string): boolean {
-  return /^https?:\/\//i.test(url) && !url.startsWith(config.persistentURL())
+  return /^https?:\/\//i.test(url)
+    && !url.startsWith(config.persistentURL())
+    && !url.startsWith(`${config.clientURL}/`)
 }
 
 function fetchLabel(url: string): Promise<string> {
@@ -21,6 +23,8 @@ function fetchLabel(url: string): Promise<string> {
       return _.get(response, 'data.label', '') as string
     }, (error) => {
       pending.delete(url)
+      // 404: no label (older FDPs)
+      if (_.get(error, 'response.status') === 404) return ''
       throw error
     })
   pending.set(url, promise)
