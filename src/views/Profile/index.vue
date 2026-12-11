@@ -79,8 +79,10 @@ export default class Profile extends Vue {
         }
       })
       this.metadata = [{
-        label: 'Shapes',
-        items: links,
+        fields: [{
+          label: 'Shapes',
+          items: links,
+        }],
       }]
 
       this.status.setDone()
