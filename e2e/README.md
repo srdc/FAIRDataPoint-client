@@ -28,10 +28,13 @@ Chromium, and asks for the password. Put settings you reuse in `.env` (see `.env
 | Suite | What it covers |
 |---|---|
 | `smoke` | home page, login guard, wrong password, RDF download buttons, catalog page, search, dashboard |
+| `public` | a visitor without a session: published catalog, dataset and CSVW shown without editor actions, a draft CSVW never shown |
 | `root` | root edit form (no blank tabs) and saving it unchanged |
 | `flow` | catalog form (empty submit rejected, create, edit draft) → dataset Turtle import with preview → CSVW import (direct publish, variable table) → publish → edit published dataset → search → settings → distribution form → delete everything through the UI |
 | `admin` | create/remove a user, generate/remove an API key, schemas, resource definitions, settings, profile |
 | `excel` | Excel/CSV import through the extractor; skipped unless `--excel FILE` is given |
+| `kora` | KORA import in German and English (Language select, `fixtures/kora-synthetic.xlsx`); needs the extractor |
+| `console` | every route with adapter example data, without a session and as admin: no console errors, page errors or failed requests, label lookups once per IRI; findings in `reports/console/` (writes: local stack only) |
 | `cleanup` | deletes whatever an interrupted run left behind (runs automatically at the end) |
 
 ## Options
@@ -63,8 +66,9 @@ Kroniq example (only with an account you may create and delete with):
 run.sh                 the one entry point
 playwright.config.ts   suites (projects), timeouts, reports
 support/               env (settings), api (REST helper + cleanup registry), ui (form/page helpers),
-                       data (names, fixture filling), state (ids passed between flow steps), test (fixtures)
-tests/                 auth.setup, smoke, root, flow, admin, excel, cleanup.teardown
+                       data (names, fixture filling), state (ids passed between flow steps), test (fixtures),
+                       console (watcher of the console suite)
+tests/                 auth.setup, smoke, public, root, flow, admin, excel, kora, console, cleanup.teardown
 fixtures/              Turtle templates for the imports; {{PLACEHOLDERS}} are filled per run
 ```
 

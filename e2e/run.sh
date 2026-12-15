@@ -3,7 +3,7 @@
 #
 #   ./run.sh [suite] [options] [-- extra Playwright arguments]
 #
-# Suites:  all (default) | smoke | root | flow | admin | excel | cleanup
+# Suites:  all (default) | smoke | public | root | flow | admin | excel | kora | console | cleanup
 # Options:
 #   --url URL           client URL               (FDP_UI_URL,  default http://localhost:8088)
 #   --api URL           FDP API / persistent URL (FDP_API_URL, default <url>/stage-fdp-api)
@@ -101,8 +101,8 @@ fi
 # --- Run --------------------------------------------------------------------------------------
 case "$suite" in
   all) projects=() ;;
-  smoke|root|flow|admin|excel|cleanup) projects=(--project="$suite") ;;
-  *) echo "run.sh: unknown suite '$suite' (all | smoke | root | flow | admin | excel | cleanup)" >&2; exit 2 ;;
+  smoke|public|root|flow|admin|excel|kora|console|cleanup) projects=(--project="$suite") ;;
+  *) echo "run.sh: unknown suite '$suite' (all | smoke | public | root | flow | admin | excel | kora | console | cleanup)" >&2; exit 2 ;;
 esac
 
 echo "Suite: $suite   UI: ${FDP_UI_URL:-http://localhost:8088}   API: ${FDP_API_URL:-<ui>/stage-fdp-api}   user: $FDP_USER"

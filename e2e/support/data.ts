@@ -16,7 +16,13 @@ export const names = {
   distributionEdited: `${env.namePrefix} distribution ${runId} (edited)`,
   csvw: `${env.namePrefix} variables ${runId}`,
   excelCatalog: `${env.namePrefix} excel catalog ${runId}`,
+  koraCatalog: `${env.namePrefix} kora catalog ${runId}`,
+  koraDataset: `${env.namePrefix} kora dataset ${runId}`,
   apiCatalog: `${env.namePrefix} api catalog ${runId}`,
+  publicCatalog: `${env.namePrefix} public catalog ${runId}`,
+  publicDataset: `${env.namePrefix} public dataset ${runId}`,
+  publicCsvw: `${env.namePrefix} public variables ${runId}`,
+  publicDraftCsvw: `${env.namePrefix} draft variables ${runId}`,
   user: { firstName: 'E2E', lastName: `Test ${runId}`, email: `e2e-test-${runId}@example.org` },
 }
 

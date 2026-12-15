@@ -37,6 +37,13 @@ export class FdpApi {
     return { status: res.status(), body: await res.text() }
   }
 
+  /** GET <api><path> as JSON, e.g. '/metadata-schemas'. */
+  async getJson(apiPath: string): Promise<any> {
+    const res = await this.ctx.get(`${env.apiUrl}${apiPath}`, { headers: { Accept: 'application/json' } })
+    if (!res.ok()) throw new Error(`GET ${apiPath}: HTTP ${res.status()}`)
+    return res.json()
+  }
+
   async getMeta(prefix: string, id: string): Promise<any> {
     const res = await this.ctx.get(`${FdpApi.iri(prefix, id)}/meta`)
     if (!res.ok()) throw new Error(`GET ${prefix}/${id}/meta: HTTP ${res.status()}`)
