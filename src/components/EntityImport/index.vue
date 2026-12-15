@@ -89,6 +89,24 @@
                 </template>
               </select>
             </div>
+            <div
+              v-if="excelMode === 'kora'"
+              class="form-group"
+            >
+              <label>Language</label>
+              <select
+                v-model="excelLanguage"
+                class="form-control"
+                data-cy="excel-language"
+              >
+                <option value="en">
+                  English (default)
+                </option>
+                <option value="de">
+                  German
+                </option>
+              </select>
+            </div>
             <div class="form-group">
               <label>File</label>
               <input
@@ -186,6 +204,7 @@ import {
 import { EntityConfig } from '@/entity/EntityConfig'
 import EntityBase from '@/components/EntityBase'
 import Status from '@/utils/Status'
+import { ExtractionLanguage } from '@/api/excelExtraction'
 
 const IS_PART_OF_RE = /(\bdct(?:erms)?:isPartOf\b|<http:\/\/purl\.org\/dc\/terms\/isPartOf>)(\s+)<[^>]*>/g
 
@@ -220,6 +239,8 @@ export default class EntityImport extends EntityBase {
   importSource: 'ttl' | 'excel' = 'ttl'
 
   excelMode: 'standard' | 'kora' | 'nfbc' = 'standard'
+
+  excelLanguage: ExtractionLanguage = 'en'
 
   excelFile: File = null
 
@@ -452,6 +473,7 @@ export default class EntityImport extends EntityBase {
       // job-suffixed workbook sheets; blank runs one generic metadata pass.
       const { data: created } = await api.excelExtraction.create(this.excelFile, {
         mode: this.excelMode,
+        language: this.excelMode === 'kora' ? this.excelLanguage : undefined,
         catalogUri: this.usesExistingCatalog ? this.isPartOf : undefined,
       })
       const final = await api.excelExtraction.waitForCompletion(created.jobId, {
