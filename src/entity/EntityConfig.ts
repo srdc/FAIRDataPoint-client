@@ -143,6 +143,7 @@ export class EntityConfig {
 
   private static readonly INLINE_CHILD_RELATIONS = [
     'http://healthdataportal.eu/ns/health#hasVariables',
+    'https://data.health.europa.eu/healthdcat-ap/ns/health/hasVariables',
   ]
 
   public inlineChildSpec(relationUri: string): ChildSpec | null {
