@@ -114,17 +114,17 @@
             <div class="mt-4">
               <a
                 class="btn btn-outline-primary btn-rounded mr-2"
-                :href="`${subject}?format=ttl`"
+                :href="`${downloadUrl}?format=ttl`"
                 target="_blank"
               ><fa :icon="['fas', 'download']" /> ttl</a>
               <a
                 class="btn btn-outline-primary btn-rounded mr-2"
-                :href="`${subject}?format=rdf`"
+                :href="`${downloadUrl}?format=rdf`"
                 target="_blank"
               ><fa :icon="['fas', 'download']" /> rdf+xml</a>
               <a
                 class="btn btn-outline-primary btn-rounded mr-2"
-                :href="`${subject}?format=jsonld`"
+                :href="`${downloadUrl}?format=jsonld`"
                 target="_blank"
               ><fa :icon="['fas', 'download']" /> json-ld</a>
             </div>
@@ -323,6 +323,11 @@ export default class EntityView extends EntityBase {
     return this.config.isRepository
   }
 
+  get downloadUrl(): string {
+    const prefix = this.config.urlPrefix
+    return prefix ? `${config.apiURL}/${prefix}/${this.entityId}` : `${config.apiURL}/`
+  }
+
   get isIndex() {
     return config.isIndex()
   }
@@ -497,14 +502,20 @@ export default class EntityView extends EntityBase {
 
   withInlineChildActions(fieldConfig, field) {
     const child = this.config.inlineChildSpec(fieldConfig.path)
-    if (!child || !this.canCreateChild) {
+    if (!child) {
       return field
+    }
+
+    const childUrlPrefix = this.config.getChildUrlPrefix(child)
+    if (!this.canCreateChild) {
+      return field ? { ...field, childUrlPrefix } : field
     }
 
     return {
       ...(field || metadata.field(fieldUtils.getName(fieldConfig), [])),
+      childUrlPrefix,
       inlineChild: {
-        childUrlPrefix: this.config.getChildUrlPrefix(child),
+        childUrlPrefix,
         createLink: this.config.createChildUrl(child, this.entityId),
         importLink: this.config.importChildUrl(child, this.entityId),
         emptyText: `No ${child.listView.title} yet.`,
@@ -518,10 +529,10 @@ export default class EntityView extends EntityBase {
   async resolveInlineChildTitles(): Promise<void> {
     const inlineChildren: { uri: string, urlPrefix: string }[] = (this.metadata || [])
       .flatMap((group) => group.fields || [])
-      .filter((field) => field && field.inlineChild && !_.isEmpty(field.items))
+      .filter((field) => field && field.childUrlPrefix && !_.isEmpty(field.items))
       .flatMap((field) => field.items
         .filter((item) => item.uri)
-        .map((item) => ({ uri: item.uri, urlPrefix: field.inlineChild.childUrlPrefix })))
+        .map((item) => ({ uri: item.uri, urlPrefix: field.childUrlPrefix })))
     const children = _.uniqBy(inlineChildren, 'uri')
     if (children.length === 0) return
 
@@ -546,7 +557,7 @@ export default class EntityView extends EntityBase {
     this.metadata = this.metadata.map((group) => ({
       ...group,
       fields: (group.fields || []).map((field) => {
-        if (!field || !field.inlineChild || _.isEmpty(field.items)) return field
+        if (!field || !field.childUrlPrefix || _.isEmpty(field.items)) return field
         return {
           ...field,
           items: field.items.map((item) => (

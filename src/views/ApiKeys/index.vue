@@ -33,7 +33,7 @@
               </a>
             </div>
           </div>
-          <div v-if="apiKeys.length === 0">
+          <div v-if="apiKeys && apiKeys.length === 0">
             You have no API keys yet.
           </div>
         </div>

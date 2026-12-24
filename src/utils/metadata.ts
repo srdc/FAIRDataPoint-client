@@ -138,7 +138,7 @@ function wrapShaclValue(fieldConfig, value, graph) {
 
   switch (fieldConfig.viewer) {
     case DASH('LabelViewer').value:
-      return itemFromPath(value)
+      return value.termType === 'NamedNode' ? linkItem(graph, value) : itemFromPath(value.value)
     case DASH('URIViewer').value:
       return { label: `${value}`.replace(MAILTO_OR_TEL, ''), uri: value }
     case DASH('DetailsViewer').value: {
@@ -152,12 +152,16 @@ function wrapShaclValue(fieldConfig, value, graph) {
       const isNamed = subjectNode.termType === 'NamedNode'
 
       if (items.length === 0) {
-        return isNamed ? itemFromPath(subjectNode.value) : null
+        return isNamed ? linkItem(graph, subjectNode) : null
       }
 
-      return isNamed
-        ? { label: rdfUtils.pathTerm(subjectNode.value), uri: subjectNode.value, items }
-        : { items }
+      if (!isNamed) return { items }
+      const own = linkItem(graph, subjectNode)
+      return {
+        label: 'labelResolved' in own ? own.label : rdfUtils.pathTerm(subjectNode.value),
+        uri: subjectNode.value,
+        items,
+      }
     }
     default:
       return literalItem(fieldConfig, value)
@@ -182,7 +186,7 @@ function getShaclValue(graph: Graph, fieldConfig, subject = null) {
   // returning `object.value`, and a blank node's identifier does not survive that round trip -
   // the `_:` prefix lives on toString(), not on .value - so stringifying loses the subject and
   // every child lookup then misses. Graph.find already supports asking for the term itself.
-  if (fieldConfig.viewer === DASH('DetailsViewer').value) {
+  if (fieldConfig.viewer === DASH('DetailsViewer').value || fieldConfig.viewer === DASH('LabelViewer').value) {
     options.value = false
   }
 

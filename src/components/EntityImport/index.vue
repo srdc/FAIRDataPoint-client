@@ -89,6 +89,24 @@
                 </template>
               </select>
             </div>
+            <div
+              v-if="excelMode === 'kora'"
+              class="form-group"
+            >
+              <label>Language</label>
+              <select
+                v-model="excelLanguage"
+                class="form-control"
+                data-cy="excel-language"
+              >
+                <option value="en">
+                  English (default)
+                </option>
+                <option value="de">
+                  German
+                </option>
+              </select>
+            </div>
             <div class="form-group">
               <label>File</label>
               <input
@@ -179,12 +197,14 @@ import { DCT, DCAT, RDF } from '@/rdf/namespaces'
 import config from '@/config'
 import api from '@/api'
 import {
+  isValidationReport,
   parseValidationReport,
   ValidationReport,
 } from '@/components/ShaclForm/Parser/ValidationReport'
 import { EntityConfig } from '@/entity/EntityConfig'
 import EntityBase from '@/components/EntityBase'
 import Status from '@/utils/Status'
+import { ExtractionLanguage } from '@/api/excelExtraction'
 
 const IS_PART_OF_RE = /(\bdct(?:erms)?:isPartOf\b|<http:\/\/purl\.org\/dc\/terms\/isPartOf>)(\s+)<[^>]*>/g
 
@@ -219,6 +239,8 @@ export default class EntityImport extends EntityBase {
   importSource: 'ttl' | 'excel' = 'ttl'
 
   excelMode: 'standard' | 'kora' | 'nfbc' = 'standard'
+
+  excelLanguage: ExtractionLanguage = 'en'
 
   excelFile: File = null
 
@@ -294,11 +316,16 @@ export default class EntityImport extends EntityBase {
       const entityId = _.last(_.get(response, 'headers.location', '').split('/'))
       await this.$router.push(this.config.toUrl(entityId))
     } catch (error) {
-      this.rawError = _.get(error, 'response.data', null)
+      const data = _.get(error, 'response.data', null)
+      this.rawError = isValidationReport(data) ? data : null
       const validationReport = parseValidationReport(this.rawError)
       const focusNodeReport = _.first(Object.values(validationReport)) || {}
       this.validationReport = { [this.subject]: focusNodeReport }
-      this.submitStatus.setError('Unable to save entity data.')
+      if (this.rawError) {
+        this.submitStatus.setError('Unable to save entity data.')
+      } else {
+        this.submitStatus.setErrorFromResponse(error, 'Unable to save entity data.')
+      }
       window.scrollTo(0, 0)
     }
   }
@@ -377,11 +404,16 @@ export default class EntityImport extends EntityBase {
       const entityId = _.last(_.get(response, 'headers.location', '').split('/'))
       await this.$router.push(this.config.toUrl(entityId))
     } catch (error) {
-      this.rawError = _.get(error, 'response.data', null)
+      const data = _.get(error, 'response.data', null)
+      this.rawError = isValidationReport(data) ? data : null
       const validationReport = parseValidationReport(this.rawError)
       const focusNodeReport = _.first(Object.values(validationReport)) || {}
       this.validationReport = { [this.subject]: focusNodeReport }
-      this.submitStatus.setError('Unable to save entity data.')
+      if (this.rawError) {
+        this.submitStatus.setError('Unable to save entity data.')
+      } else {
+        this.submitStatus.setErrorFromResponse(error, 'Unable to save entity data.')
+      }
       window.scrollTo(0, 0)
     }
   }
@@ -441,6 +473,7 @@ export default class EntityImport extends EntityBase {
       // job-suffixed workbook sheets; blank runs one generic metadata pass.
       const { data: created } = await api.excelExtraction.create(this.excelFile, {
         mode: this.excelMode,
+        language: this.excelMode === 'kora' ? this.excelLanguage : undefined,
         catalogUri: this.usesExistingCatalog ? this.isPartOf : undefined,
       })
       const final = await api.excelExtraction.waitForCompletion(created.jobId, {

@@ -12,6 +12,7 @@ const client = axios.create({
 
 export type ExtractionMode = 'standard' | 'kora' | 'nfbc'
 export type ExtractionJob = 'survey' | 'observation' | 'full'
+export type ExtractionLanguage = 'de' | 'en'
 export type JobStatus = 'queued' | 'mapping' | 'extracting' | 'done' | 'error'
 
 export interface CreateResponse {
@@ -46,6 +47,8 @@ interface CreateOptions {
   // Optional: only meaningful for workbooks with job-suffixed sheets
   // (e.g. "Dataset-SURVEY"). Omitted = one generic metadata pass.
   job?: ExtractionJob
+  // KORA only: read the dictionary's German or English columns.
+  language?: ExtractionLanguage
   vocabBase?: string
   // URI of an already-published Catalog. When set, the extractor applies the
   // adapter's "Existing Catalog" configuration: the generated Dataset is
@@ -58,6 +61,7 @@ function create(file: File, opts: CreateOptions) {
   form.append('file', file)
   form.append('mode', opts.mode)
   if (opts.job) form.append('job', opts.job)
+  if (opts.language) form.append('language', opts.language)
   if (opts.vocabBase) form.append('vocabBase', opts.vocabBase)
   if (opts.catalogUri) form.append('catalogUri', opts.catalogUri)
   return client.post<CreateResponse>('/extractions', form, {
